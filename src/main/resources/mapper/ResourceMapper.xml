@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.edushare.mapper.ResourceMapper">
+
+    <sql id="baseSelect">
+        SELECT r.*,
+               u.nickname AS uploader_name,
+               u.avatar   AS uploader_avatar,
+               c.name     AS category_name
+        FROM resources r
+        JOIN users u ON r.uploader_id = u.id
+        JOIN categories c ON r.category_id = c.id
+    </sql>
+
+    <sql id="approvedWhere">
+        WHERE r.status = 'APPROVED'
+        <if test="keyword != null and keyword != ''">
+            AND (r.title LIKE CONCAT('%', #{keyword}, '%')
+                 OR r.description LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="categoryId != null">
+            AND r.category_id = #{categoryId}
+        </if>
+        <if test="type != null and type != ''">
+            AND r.type = #{type}
+        </if>
+    </sql>
+
+    <select id="listApproved" resultType="com.edushare.entity.Resource">
+        <include refid="baseSelect"/>
+        <include refid="approvedWhere"/>
+        <choose>
+            <when test="sort == 'hot'">ORDER BY (r.view_count + r.download_count * 5) DESC</when>
+            <when test="sort == 'download'">ORDER BY r.download_count DESC</when>
+            <when test="sort == 'view'">ORDER BY r.view_count DESC</when>
+            <otherwise>ORDER BY r.published_at DESC, r.id DESC</otherwise>
+        </choose>
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countApproved" resultType="long">
+        SELECT COUNT(*) FROM resources r
+        <include refid="approvedWhere"/>
+    </select>
+
+    <select id="listByUploader" resultType="com.edushare.entity.Resource">
+        <include refid="baseSelect"/>
+        WHERE r.uploader_id = #{uploaderId}
+        <if test="status != null and status != ''">
+            AND r.status = #{status}
+        </if>
+        ORDER BY r.updated_at DESC, r.id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countByUploader" resultType="long">
+        SELECT COUNT(*) FROM resources r
+        WHERE r.uploader_id = #{uploaderId}
+        <if test="status != null and status != ''">
+            AND r.status = #{status}
+        </if>
+    </select>
+
+    <select id="listAdmin" resultType="com.edushare.entity.Resource">
+        <include refid="baseSelect"/>
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (r.title LIKE CONCAT('%', #{keyword}, '%')
+                     OR r.description LIKE CONCAT('%', #{keyword}, '%')
+                     OR u.nickname LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="status != null and status != ''">
+                AND r.status = #{status}
+            </if>
+        </where>
+        ORDER BY r.created_at DESC, r.id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countAdmin" resultType="long">
+        SELECT COUNT(*) FROM resources r
+        JOIN users u ON r.uploader_id = u.id
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (r.title LIKE CONCAT('%', #{keyword}, '%')
+                     OR r.description LIKE CONCAT('%', #{keyword}, '%')
+                     OR u.nickname LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="status != null and status != ''">
+                AND r.status = #{status}
+            </if>
+        </where>
+    </select>
+
+    <select id="findById" resultType="com.edushare.entity.Resource">
+        <include refid="baseSelect"/>
+        WHERE r.id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.edushare.entity.Resource"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO resources
+            (title, description, category_id, type, file_name, file_url, file_size, cover_url,
+             uploader_id, status, reject_reason, view_count, download_count,
+             created_at, updated_at, last_saved_at, published_at)
+        VALUES
+            (#{title}, #{description}, #{categoryId}, #{type}, #{fileName}, #{fileUrl}, #{fileSize}, #{coverUrl},
+             #{uploaderId}, #{status}, #{rejectReason}, 0, 0,
+             NOW(), NOW(), #{lastSavedAt}, NULL)
+    </insert>
+
+    <update id="update" parameterType="com.edushare.entity.Resource">
+        UPDATE resources
+        <set>
+            <if test="title != null and title != ''">title = #{title},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="type != null and type != ''">type = #{type},</if>
+            <if test="fileName != null">file_name = #{fileName},</if>
+            <if test="fileUrl != null">file_url = #{fileUrl},</if>
+            <if test="fileSize != null">file_size = #{fileSize},</if>
+            <if test="coverUrl != null">cover_url = #{coverUrl},</if>
+            updated_at = NOW(),
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE resources
+        SET status = #{status},
+            reject_reason = #{rejectReason},
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="markPublished">
+        UPDATE resources
+        SET status = 'APPROVED',
+            reject_reason = NULL,
+            published_at = NOW(),
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="incrementView">
+        UPDATE resources SET view_count = view_count + 1 WHERE id = #{id}
+    </update>
+
+    <update id="incrementDownload">
+        UPDATE resources SET download_count = download_count + 1 WHERE id = #{id}
+    </update>
+
+    <update id="touchDraft">
+        UPDATE resources SET last_saved_at = NOW(), updated_at = NOW() WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM resources WHERE id = #{id}
+    </delete>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM resources
+    </select>
+
+    <select id="countToday" resultType="long">
+        SELECT COUNT(*) FROM resources WHERE DATE(created_at) = CURDATE()
+    </select>
+
+    <select id="countByStatus" resultType="long">
+        SELECT COUNT(*) FROM resources WHERE status = #{status}
+    </select>
+
+    <select id="categoryStats" resultType="java.util.Map">
+        SELECT c.name AS name, COUNT(r.id) AS value
+        FROM categories c
+        LEFT JOIN resources r ON r.category_id = c.id AND r.status = 'APPROVED'
+        GROUP BY c.id, c.name
+        ORDER BY value DESC
+    </select>
+</mapper>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.edushare.mapper.TagMapper">
+
+    <select id="findByName" resultType="com.edushare.entity.Tag">
+        SELECT * FROM tags WHERE name = #{name}
+    </select>
+
+    <insert id="insert" parameterType="com.edushare.entity.Tag"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO tags (name) VALUES (#{name})
+    </insert>
+
+    <select id="listByResourceId" resultType="com.edushare.entity.Tag">
+        SELECT t.id, t.name
+        FROM resource_tags rt
+        JOIN tags t ON rt.tag_id = t.id
+        WHERE rt.resource_id = #{resourceId}
+        ORDER BY t.id ASC
+    </select>
+
+    <select id="listHot" resultType="com.edushare.entity.Tag">
+        SELECT t.id, t.name
+        FROM tags t
+        JOIN resource_tags rt ON rt.tag_id = t.id
+        JOIN resources r ON rt.resource_id = r.id AND r.status = 'APPROVED'
+        GROUP BY t.id, t.name
+        ORDER BY COUNT(*) DESC, t.id ASC
+        LIMIT #{limit}
+    </select>
+</mapper>

@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduShare 接口自测台</title>
+<style>
+  :root{
+    --ink:#0F172A; --muted:#64748B; --line:#E2E8F0; --bg:#F5F7FB; --card:#FFFFFF;
+    --primary:#4F46E5; --primary-soft:#EEF2FF; --ok:#059669; --ok-soft:#ECFDF5;
+    --warn:#B45309; --warn-soft:#FFFBEB; --danger:#B91C1C; --danger-soft:#FEF2F2;
+    --radius:14px; --shadow:0 8px 24px rgba(15,23,42,.06);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  a{color:inherit}
+  .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:12px 22px;
+    background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand-mark{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:#fff;font-weight:700;
+    background:linear-gradient(135deg,#4F46E5,#7C3AED);box-shadow:0 6px 16px rgba(79,70,229,.28)}
+  .brand-name{font-weight:700;font-size:15px;letter-spacing:.2px}
+  .brand-sub{font-size:11.5px;color:var(--muted)}
+  .spacer{flex:1}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:12px;
+    background:var(--primary-soft);color:#4338CA;border:1px solid #E0E7FF;white-space:nowrap}
+  .chip.gray{background:#F1F5F9;color:#475569;border-color:var(--line)}
+  .chip.ok{background:var(--ok-soft);color:var(--ok);border-color:#A7F3D0}
+  .layout{display:grid;grid-template-columns:1fr 380px;gap:18px;padding:18px 22px 40px;max-width:1500px;margin:0 auto}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px}
+  .card.wide{grid-column:1/-1}
+  .card-head{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+  .card-head h2{margin:0;font-size:14.5px}
+  .card-head .tag{font-size:11px;color:var(--muted);background:#F8FAFC;border:1px solid var(--line);padding:2px 8px;border-radius:999px}
+  .rows{display:grid;gap:9px}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .row > label{font-size:12px;color:var(--muted);min-width:64px}
+  input,select,textarea{font:inherit;color:var(--ink);background:#FBFCFE;border:1px solid var(--line);
+    border-radius:9px;padding:7px 10px;outline:none;transition:.15s}
+  input:focus,select:focus,textarea:focus{border-color:#A5B4FC;background:#fff;box-shadow:0 0 0 3px rgba(99,102,241,.12)}
+  input{min-width:0}
+  textarea{width:100%;min-height:52px;resize:vertical}
+  .grow{flex:1;min-width:120px}
+  .w120{width:120px}.w90{width:90px}.w160{width:160px}.w70{width:70px}
+  button{font:inherit;cursor:pointer;border-radius:9px;border:1px solid var(--line);background:#fff;
+    padding:7px 12px;color:#334155;transition:.15s;white-space:nowrap}
+  button:hover{border-color:#C7D2FE;background:#F8FAFF}
+  button.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+  button.primary:hover{background:#4338CA}
+  button.soft{background:var(--primary-soft);border-color:#E0E7FF;color:#4338CA}
+  button.danger{background:var(--danger-soft);border-color:#FECACA;color:var(--danger)}
+  button.sm{padding:5px 10px;font-size:12.5px}
+  .hint{font-size:11.5px;color:var(--muted)}
+  .side{display:flex;flex-direction:column;gap:16px;position:sticky;top:78px;align-self:start}
+  .me{display:flex;gap:11px;align-items:center;padding:10px;border:1px dashed var(--line);border-radius:12px;background:#FAFBFE}
+  .avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;
+    background:linear-gradient(135deg,#4F46E5,#7C3AED)}
+  .me b{display:block;font-size:13.5px}
+  .me span{font-size:11.5px;color:var(--muted)}
+  .console{display:flex;flex-direction:column;min-height:320px}
+  .console pre{flex:1;margin:0;background:#0B1220;color:#A5F3FC;border-radius:11px;padding:12px;
+    font:12px/1.65 Consolas,"Courier New",monospace;overflow:auto;max-height:420px;min-height:200px;white-space:pre-wrap;word-break:break-all}
+  .log{max-height:150px;overflow:auto;display:grid;gap:5px;margin-top:10px}
+  .log-item{font-size:11.5px;color:var(--muted);border-left:2px solid var(--line);padding-left:8px}
+  .log-item.bad{border-color:#FCA5A5;color:var(--danger)}
+  .kv{font-size:12px;color:var(--muted)}
+  .divider{height:1px;background:var(--line);margin:12px 0}
+  .toast{position:fixed;right:22px;bottom:22px;z-index:99;padding:10px 16px;border-radius:11px;background:#0F172A;color:#fff;
+    font-size:13px;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;max-width:360px}
+  .toast.show{opacity:1;transform:none}
+  .toast.err{background:#991B1B}
+  .status-dot{width:7px;height:7px;border-radius:50%;background:#22C55E;display:inline-block}
+  .status-dot.off{background:#CBD5E1}
+  @media (max-width:1100px){.layout{grid-template-columns:1fr}.side{position:static}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">学</div>
+    <div>
+      <div class="brand-name">EduShare · 学习资源分享平台</div>
+      <div class="brand-sub">后端接口自测台 / Spring Boot + MyBatis + MySQL</div>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <span class="chip gray"><span class="status-dot" id="apiDot"></span><span id="apiState">检测服务中…</span></span>
+  <span class="chip" id="whoChip">未登录</span>
+  <button class="soft sm" onclick="refreshMe()">刷新会话</button>
+</header>
+
+<main class="layout">
+  <div class="grid">
+
+    <!-- 认证 -->
+    <section class="card">
+      <div class="card-head"><h2>① 认证与账号</h2><span class="tag">/api/auth</span></div>
+      <div class="rows">
+        <div class="row">
+          <label>账号</label>
+          <input class="grow" id="loginUser" value="linshen">
+          <label style="min-width:auto">密码</label>
+          <input class="w120" id="loginPass" type="password" value="12345678">
+        </div>
+        <div class="row">
+          <button class="primary" onclick="doLogin()">登录</button>
+          <button onclick="doLogout()">退出登录</button>
+          <button onclick="getMe()">当前用户</button>
+        </div>
+        <div class="divider"></div>
+        <div class="row">
+          <label>注册</label>
+          <input class="w120" id="regUser" placeholder="用户名">
+          <input class="w120" id="regNick" placeholder="昵称">
+          <input class="w120" id="regPass" type="password" placeholder="8-20 位密码">
+        </div>
+        <div class="row">
+          <input class="grow" id="regMail" placeholder="邮箱（可选）">
+          <button class="soft" onclick="doRegister()">注册并登录</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 分类 -->
+    <section class="card">
+      <div class="card-head"><h2>② 分类与标签</h2><span class="tag">/api/categories</span></div>
+      <div class="rows">
+        <div class="row">
+          <button onclick="getCategories()">获取分类</button>
+          <button onclick="getHotTags()">热门标签</button>
+          <span class="hint">分类 1-8；资源类型：代码 / 文档 / 视频 / 课件 / 素材</span>
+        </div>
+        <div class="kv" id="catLine">尚未加载分类</div>
+      </div>
+    </section>
+
+    <!-- 资源浏览 -->
+    <section class="card">
+      <div class="card-head"><h2>③ 资源浏览与互动</h2><span class="tag">/api/resources</span></div>
+      <div class="rows">
+        <div class="row">
+          <input class="grow" id="qKeyword" placeholder="搜索关键字，如 Vue3">
+          <input class="w90" id="qCategory" type="number" placeholder="分类 ID">
+          <select class="w90" id="qType">
+            <option value="">全部类型</option>
+            <option>代码</option><option>文档</option><option>视频</option><option>课件</option><option>素材</option>
+          </select>
+          <select class="w90" id="qSort">
+            <option value="latest">最新</option><option value="hot">最热</option><option value="download">下载最多</option>
+          </select>
+        </div>
+        <div class="row">
+          <button class="primary" onclick="listResources()">搜索资源</button>
+          <label style="min-width:auto">资源 ID</label>
+          <input class="w70" id="resId" type="number" value="1">
+          <button onclick="getResource()">详情</button>
+          <button onclick="downloadResource()">下载</button>
+        </div>
+        <div class="row">
+          <button class="soft" onclick="favorite(true)">收藏</button>
+          <button class="soft" onclick="favorite(false)">取消收藏</button>
+          <button onclick="getFavorites()">我的收藏</button>
+        </div>
+        <div class="row">
+          <label>评论</label>
+          <input class="grow" id="commentText" placeholder="评论内容">
+          <input class="w70" id="parentId" type="number" placeholder="父评论">
+          <button class="primary sm" onclick="postComment()">发表</button>
+          <button class="sm" onclick="getComments()">列表</button>
+          <input class="w70" id="commentId" type="number" placeholder="评论 ID">
+          <button class="danger sm" onclick="deleteComment()">删除</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 上传资源 -->
+    <section class="card">
+      <div class="card-head"><h2>④ 上传 / 草稿 / 提交审核</h2><span class="tag">/api/resources</span></div>
+      <div class="rows">
+        <div class="row">
+          <input class="grow" id="newTitle" placeholder="资源名称" value="Vue3 + TypeScript 企业级项目实战笔记">
+        </div>
+        <div class="row">
+          <input class="w90" id="newCategory" type="number" value="1" placeholder="分类 ID">
+          <select class="w90" id="newType">
+            <option>代码</option><option>文档</option><option>视频</option><option>课件</option><option>素材</option>
+          </select>
+          <input class="grow" id="newTags" placeholder="标签，逗号分隔" value="Vue3,TypeScript,工程化">
+        </div>
+        <textarea id="newDesc" placeholder="资源描述">从 Composition API 到工程化落地，含 12 个完整案例与可运行源码。</textarea>
+        <div class="row">
+          <input type="file" id="fileInput" class="grow">
+          <button class="soft sm" onclick="uploadFile()">上传文件</button>
+          <span class="hint" id="fileHint">未上传文件</span>
+        </div>
+        <div class="row">
+          <button class="primary" onclick="createResource(false)">保存草稿</button>
+          <button class="soft" onclick="createResource(true)">提交审核</button>
+          <span class="hint">提交后进入管理员审核队列</span>
+        </div>
+        <div class="divider"></div>
+        <div class="row">
+          <label>我的资源</label>
+          <select class="w120" id="mineStatus">
+            <option value="">全部状态</option><option value="DRAFT">草稿</option><option value="PENDING">待审核</option>
+            <option value="APPROVED">已发布</option><option value="REJECTED">已驳回</option><option value="OFFLINE">已下架</option>
+          </select>
+          <button onclick="getMine()">查询</button>
+          <input class="w70" id="editId" type="number" placeholder="资源 ID">
+          <button onclick="saveDraftById()">存草稿</button>
+          <button class="soft" onclick="submitById()">提交审核</button>
+          <button class="danger" onclick="deleteById()">删除</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 公告 -->
+    <section class="card">
+      <div class="card-head"><h2>⑤ 平台公告</h2><span class="tag">/api/announcements</span></div>
+      <div class="rows">
+        <div class="row">
+          <input class="grow" id="annKeyword" placeholder="搜索公告标题">
+          <button onclick="listAnnouncements()">公告列表</button>
+          <input class="w70" id="annId" type="number" value="1" placeholder="公告 ID">
+          <button onclick="getAnnouncement()">公告详情</button>
+        </div>
+        <div class="hint">公告支持 DRAFT 草稿与 PUBLISHED 发布两种状态，管理端可保存草稿、发布与删除。</div>
+      </div>
+    </section>
+
+    <!-- 通知举报 -->
+    <section class="card">
+      <div class="card-head"><h2>⑥ 通知与举报</h2><span class="tag">/api/notices · /api/reports</span></div>
+      <div class="rows">
+        <div class="row">
+          <button onclick="listNotices()">我的通知</button>
+          <button onclick="unreadCount()">未读数</button>
+          <button onclick="readAllNotices()">全部已读</button>
+        </div>
+        <div class="divider"></div>
+        <div class="row">
+          <label>举报</label>
+          <select class="w120" id="reportType"><option>RESOURCE</option><option>COMMENT</option><option>USER</option></select>
+          <input class="w70" id="reportTarget" type="number" value="12" placeholder="对象 ID">
+          <input class="grow" id="reportReason" placeholder="举报原因" value="涉嫌广告引流">
+        </div>
+        <div class="row">
+          <button class="soft" onclick="createReport()">提交举报</button>
+          <button onclick="myReports()">我的举报</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 管理后台 -->
+    <section class="card wide">
+      <div class="card-head"><h2>⑦ 管理后台（需 ADMIN 登录）</h2><span class="tag">/api/admin</span></div>
+      <div class="rows">
+        <div class="row">
+          <button class="primary" onclick="adminStats()">数据概览</button>
+          <button class="soft" onclick="loginAdmin()">快速切换管理员</button>
+          <button class="soft" onclick="runDemo()">一键跑通完整审核流程</button>
+        </div>
+        <div class="divider"></div>
+        <div class="row">
+          <label>待审核</label>
+          <select class="w120" id="adminStatus">
+            <option value="PENDING">待审核</option><option value="">全部</option>
+            <option value="APPROVED">已发布</option><option value="REJECTED">已驳回</option><option value="DRAFT">草稿</option>
+          </select>
+          <input class="grow" id="adminKeyword" placeholder="资源/上传者关键字">
+          <button onclick="adminResources()">查询资源</button>
+          <input class="w70" id="reviewId" type="number" placeholder="资源 ID">
+          <button class="soft" onclick="reviewResource('APPROVED')">通过</button>
+          <button class="danger" onclick="reviewResource('REJECTED')">驳回</button>
+          <input class="w160" id="reviewReason" placeholder="审核意见">
+        </div>
+        <div class="divider"></div>
+        <div class="row">
+          <label>用户</label>
+          <input class="grow" id="userKeyword" placeholder="用户名 / 昵称 / 邮箱">
+          <button onclick="adminUsers()">用户列表</button>
+          <input class="w70" id="userId" type="number" placeholder="用户 ID">
+          <button class="soft" onclick="setUserStatus('ACTIVE')">恢复</button>
+          <button class="danger" onclick="setUserStatus('DISABLED')">禁用</button>
+        </div>
+        <div class="divider"></div>
+        <div class="row">
+          <label>举报</label>
+          <select class="w120" id="adminReportStatus"><option value="PENDING">待处理</option><option value="">全部</option><option value="HANDLED">已处理</option><option value="IGNORED">已忽略</option></select>
+          <button onclick="adminReports()">举报列表</button>
+          <input class="w70" id="handleReportId" type="number" placeholder="举报 ID">
+          <select class="w120" id="handleAction">
+            <option value="DELETE_RESOURCE">下架资源</option><option value="DELETE_COMMENT">删除评论</option><option value="IGNORE">忽略</option>
+          </select>
+          <button class="soft" onclick="handleReport()">处理举报</button>
+        </div>
+        <div class="divider"></div>
+        <div class="row">
+          <label>公告</label>
+          <input class="grow" id="newAnnTitle" placeholder="公告标题">
+          <input class="w90" id="newAnnStatus" placeholder="DRAFT/PUBLISHED" value="DRAFT">
+          <button class="primary sm" onclick="createAnnouncement()">保存公告</button>
+          <button class="sm" onclick="adminAnnouncements()">公告列表</button>
+          <input class="w70" id="pubAnnId" type="number" placeholder="公告 ID">
+          <button class="soft sm" onclick="publishAnnouncement()">发布</button>
+          <button class="danger sm" onclick="deleteAnnouncement()">删除</button>
+        </div>
+        <textarea id="newAnnContent" placeholder="公告正文">平台将于本周六 02:00-04:00 进行数据库维护，请提前安排好学习计划。</textarea>
+      </div>
+    </section>
+  </div>
+
+  <!-- 侧栏：会话 + 控制台 -->
+  <aside class="side">
+    <section class="card">
+      <div class="card-head"><h2>当前会话</h2><span class="tag">HttpSession</span></div>
+      <div class="me">
+        <div class="avatar" id="meAvatar">游</div>
+        <div>
+          <b id="meName">游客</b>
+          <span id="meMeta">未登录 · 仅可浏览公开资源</span>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="row">
+        <button class="sm" onclick="quickLogin('linshen')">学习者 linshen</button>
+        <button class="sm" onclick="quickLogin('admin')">管理员 admin</button>
+      </div>
+      <div class="hint" style="margin-top:8px">种子账号：admin / admin123，其他用户 / 12345678</div>
+    </section>
+
+    <section class="card console">
+      <div class="card-head"><h2>接口响应</h2><span class="spacer"></span><span class="tag" id="lastApi">-</span></div>
+      <pre id="response">{ "提示": "点击左侧按钮调用接口，响应会显示在这里" }</pre>
+      <div class="log" id="log"></div>
+    </section>
+  </aside>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let fileMeta = null;
+
+/* ---------- 基础请求 ---------- */
+async function api(method, path, body){
+  const opts = { method, credentials:'same-origin', headers:{} };
+  if (body !== undefined){
+    opts.headers['Content-Type'] = 'application/json';
+    opts.body = JSON.stringify(body);
+  }
+  let data;
+  try{
+    const res = await fetch(path, opts);
+    const text = await res.text();
+    try{ data = JSON.parse(text); }catch(e){ data = { code: res.status, msg: text || ('HTTP ' + res.status), data:null }; }
+  }catch(e){
+    data = { code: -1, msg: '请求失败：' + e.message, data:null };
+  }
+  show(data, method + ' ' + path);
+  if (data.code === 200) toast(data.msg || '操作成功');
+  else toast(data.msg || '请求失败', true);
+  return data;
+}
+
+function show(data, label){
+  $('response').textContent = JSON.stringify(data, null, 2);
+  $('lastApi').textContent = label;
+  const line = document.createElement('div');
+  line.className = 'log-item' + (data.code === 200 ? '' : ' bad');
+  line.textContent = new Date().toLocaleTimeString() + '  ' + label + '  →  ' + data.code + ' ' + (data.msg || '');
+  $('log').prepend(line);
+  while ($('log').children.length > 30) $('log').lastChild.remove();
+  if (data.code === 200) refreshMe();
+}
+
+let toastTimer;
+function toast(msg, isErr){
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isErr ? ' err' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.className = 'toast' + (isErr ? ' err' : ''), 2200);
+}
+
+function val(id){ return $(id).value.trim(); }
+function num(id){ const v = val(id); return v === '' ? null : Number(v); }
+
+/* ---------- 会话 ---------- */
+async function refreshMe(){
+  try{
+    const res = await fetch('/api/auth/me', { credentials:'same-origin' });
+    const data = await res.json();
+    const me = data.data;
+    $('apiDot').className = 'status-dot';
+    $('apiState').textContent = '服务正常';
+    if (me){
+      $('meAvatar').textContent = (me.nickname || 'U').slice(0,1);
+      $('meName').textContent = me.nickname;
+      $('meMeta').textContent = me.role + ' · ' + me.username + ' · 积分 ' + me.points;
+      $('whoChip').textContent = (me.role === 'ADMIN' ? '管理员' : '学习者') + ' · ' + me.nickname;
+    }else{
+      $('meAvatar').textContent = '游';
+      $('meName').textContent = '游客';
+      $('meMeta').textContent = '未登录 · 仅可浏览公开资源';
+      $('whoChip').textContent = '未登录';
+    }
+  }catch(e){
+    $('apiDot').className = 'status-dot off';
+    $('apiState').textContent = '服务未连接';
+  }
+}
+
+async function doLogin(){
+  await api('POST', '/api/auth/login', { username: val('loginUser'), password: val('loginPass') });
+}
+async function quickLogin(username){
+  $('loginUser').value = username;
+  $('loginPass').value = username === 'admin' ? 'admin123' : '12345678';
+  await doLogin();
+}
+async function loginAdmin(){ await quickLogin('admin'); }
+async function doLogout(){ await api('POST', '/api/auth/logout'); }
+async function getMe(){ await api('GET', '/api/auth/me'); }
+
+async function doRegister(){
+  await api('POST', '/api/auth/register', {
+    username: val('regUser'), nickname: val('regNick'), password: val('regPass'), email: val('regMail') || null
+  });
+}
+
+/* ---------- 分类 ---------- */
+async function getCategories(){
+  const d = await api('GET', '/api/categories');
+  if (d.code === 200 && Array.isArray(d.data)){
+    $('catLine').textContent = d.data.map(c => c.id + '.' + c.name + '（' + c.resourceCount + '）').join(' ｜ ');
+  }
+}
+async function getHotTags(){ await api('GET', '/api/tags/hot?limit=10'); }
+
+/* ---------- 资源 ---------- */
+function qs(obj){
+  const p = new URLSearchParams();
+  Object.entries(obj).forEach(([k,v]) => { if (v !== null && v !== '' && v !== undefined) p.append(k, v); });
+  return p.toString();
+}
+async function listResources(){
+  const d = await api('GET', '/api/resources?' + qs({
+    keyword: val('qKeyword'), categoryId: num('qCategory'), type: val('qType'), sort: val('qSort'), page: 1, size: 9
+  }));
+  if (d.code === 200 && d.data && d.data.list && d.data.list.length){
+    $('resId').value = d.data.list[0].id;
+    $('editId').value = d.data.list[0].id;
+    $('reviewId').value = d.data.list[0].id;
+  }
+}
+async function getResource(){ await api('GET', '/api/resources/' + val('resId')); }
+async function downloadResource(){ await api('POST', '/api/resources/' + val('resId') + '/download'); }
+async function favorite(add){
+  await api(add ? 'POST' : 'DELETE', '/api/resources/' + val('resId') + '/favorite');
+}
+async function getFavorites(){ await api('GET', '/api/favorites'); }
+
+async function getComments(){ await api('GET', '/api/resources/' + val('resId') + '/comments'); }
+async function postComment(){
+  await api('POST', '/api/resources/' + val('resId') + '/comments', {
+    content: val('commentText'), parentId: num('parentId')
+  });
+}
+async function deleteComment(){ await api('DELETE', '/api/comments/' + val('commentId')); }
+
+async function uploadFile(){
+  const input = $('fileInput');
+  if (!input.files.length){ toast('请先选择文件', true); return; }
+  const form = new FormData();
+  form.append('file', input.files[0]);
+  try{
+    const res = await fetch('/api/files', { method:'POST', credentials:'same-origin', body: form });
+    const data = await res.json();
+    show(data, 'POST /api/files');
+    if (data.code === 200){
+      fileMeta = data.data;
+      $('fileHint').textContent = fileMeta.fileName + ' · ' + Math.ceil(fileMeta.fileSize / 1024) + ' KB';
+      toast('上传成功');
+    }else toast(data.msg, true);
+  }catch(e){ toast('上传失败：' + e.message, true); }
+}
+
+function resourcePayload(submit){
+  return {
+    title: val('newTitle'),
+    description: val('newDesc'),
+    categoryId: num('newCategory'),
+    type: val('newType'),
+    tags: val('newTags'),
+    fileName: fileMeta ? fileMeta.fileName : null,
+    fileUrl: fileMeta ? fileMeta.fileUrl : null,
+    fileSize: fileMeta ? fileMeta.fileSize : 0,
+    submit: submit
+  };
+}
+async function createResource(submit){
+  const d = await api('POST', '/api/resources', resourcePayload(submit));
+  if (d.code === 200 && d.data){
+    $('editId').value = d.data.id;
+    $('resId').value = d.data.id;
+    $('reviewId').value = d.data.id;
+  }
+}
+async function getMine(){ await api('GET', '/api/resources/mine?page=1&size=10&status=' + encodeURIComponent(val('mineStatus'))); }
+async function saveDraftById(){
+  await api('POST', '/api/resources/' + val('editId') + '/draft', resourcePayload(false));
+}
+async function submitById(){ await api('POST', '/api/resources/' + val('editId') + '/submit'); }
+async function deleteById(){ await api('DELETE', '/api/resources/' + val('editId')); }
+
+/* ---------- 公告 ---------- */
+async function listAnnouncements(){ await api('GET', '/api/announcements?page=1&size=10&keyword=' + encodeURIComponent(val('annKeyword'))); }
+async function getAnnouncement(){ await api('GET', '/api/announcements/' + val('annId')); }
+
+/* ---------- 通知 / 举报 ---------- */
+async function listNotices(){ await api('GET', '/api/notices?limit=20'); }
+async function unreadCount(){ await api('GET', '/api/notices/unread-count'); }
+async function readAllNotices(){ await api('POST', '/api/notices/read-all'); }
+async function createReport(){
+  await api('POST', '/api/reports', {
+    targetType: val('reportType'), targetId: num('reportTarget'), reason: val('reportReason')
+  });
+}
+async function myReports(){ await api('GET', '/api/reports/mine'); }
+
+/* ---------- 管理端 ---------- */
+async function adminStats(){ await api('GET', '/api/admin/stats'); }
+async function adminResources(){
+  await api('GET', '/api/admin/resources?' + qs({
+    keyword: val('adminKeyword'), status: val('adminStatus'), page: 1, size: 10
+  }));
+}
+async function reviewResource(result){
+  const d = await api('POST', '/api/admin/resources/' + val('reviewId') + '/review', {
+    result, reason: val('reviewReason') || null
+  });
+  if (d.code === 200) toast(result === 'APPROVED' ? '已通过审核' : '已驳回资源');
+}
+async function adminUsers(){
+  await api('GET', '/api/admin/users?' + qs({ keyword: val('userKeyword'), page: 1, size: 10 }));
+}
+async function setUserStatus(status){
+  await api('PUT', '/api/admin/users/' + val('userId') + '/status?status=' + status);
+}
+async function adminReports(){
+  await api('GET', '/api/admin/reports?' + qs({ status: val('adminReportStatus'), page: 1, size: 10 }));
+}
+async function handleReport(){
+  await api('POST', '/api/admin/reports/' + val('handleReportId') + '/handle', {
+    action: val('handleAction'), result: null
+  });
+}
+async function createAnnouncement(){
+  const d = await api('POST', '/api/admin/announcements', {
+    title: val('newAnnTitle'), content: val('newAnnContent'), status: val('newAnnStatus')
+  });
+  if (d.code === 200 && d.data) $('pubAnnId').value = d.data.id;
+}
+async function adminAnnouncements(){ await api('GET', '/api/admin/announcements?page=1&size=10'); }
+async function publishAnnouncement(){ await api('POST', '/api/admin/announcements/' + val('pubAnnId') + '/publish'); }
+async function deleteAnnouncement(){ await api('DELETE', '/api/admin/announcements/' + val('pubAnnId')); }
+
+/* ---------- 一键演示 ---------- */
+async function runDemo(){
+  const title = '演示资源 ' + new Date().toLocaleTimeString();
+  let d = await api('POST', '/api/auth/login', { username:'linshen', password:'12345678' });
+  if (d.code !== 200) return;
+  d = await api('POST', '/api/resources', {
+    title, description:'一键演示：创建草稿后保存、提交审核、管理员通过。',
+    categoryId:1, type:'文档', tags:'演示,自动化', submit:false
+  });
+  if (d.code !== 200) return;
+  const id = d.data.id;
+  $('reviewId').value = id;
+  await api('POST', '/api/resources/' + id + '/draft', { title: title + '（草稿已保存）', description:'演示草稿保存接口' });
+  await api('POST', '/api/resources/' + id + '/submit');
+  d = await api('POST', '/api/auth/login', { username:'admin', password:'admin123' });
+  if (d.code !== 200) return;
+  await api('POST', '/api/admin/resources/' + id + '/review', { result:'APPROVED', reason:'一键演示自动通过' });
+  await api('GET', '/api/resources?keyword=' + encodeURIComponent(title));
+  toast('演示完成：草稿 → 提交 → 审核通过');
+}
+
+refreshMe();
+</script>
+</body>
+</html>

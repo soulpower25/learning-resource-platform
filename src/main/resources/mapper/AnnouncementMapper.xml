@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.edushare.mapper.AnnouncementMapper">
+
+    <sql id="baseSelect">
+        SELECT a.*, u.nickname AS author_name
+        FROM announcements a
+        JOIN users u ON a.author_id = u.id
+    </sql>
+
+    <select id="listPublished" resultType="com.edushare.entity.Announcement">
+        <include refid="baseSelect"/>
+        WHERE a.status = 'PUBLISHED'
+        <if test="keyword != null and keyword != ''">
+            AND (a.title LIKE CONCAT('%', #{keyword}, '%')
+                 OR a.content LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY a.published_at DESC, a.id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countPublished" resultType="long">
+        SELECT COUNT(*) FROM announcements a
+        WHERE a.status = 'PUBLISHED'
+        <if test="keyword != null and keyword != ''">
+            AND (a.title LIKE CONCAT('%', #{keyword}, '%')
+                 OR a.content LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+    </select>
+
+    <select id="listAdmin" resultType="com.edushare.entity.Announcement">
+        <include refid="baseSelect"/>
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (a.title LIKE CONCAT('%', #{keyword}, '%')
+                     OR a.content LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="status != null and status != ''">
+                AND a.status = #{status}
+            </if>
+        </where>
+        ORDER BY a.created_at DESC, a.id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countAdmin" resultType="long">
+        SELECT COUNT(*) FROM announcements a
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (a.title LIKE CONCAT('%', #{keyword}, '%')
+                     OR a.content LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="status != null and status != ''">
+                AND a.status = #{status}
+            </if>
+        </where>
+    </select>
+
+    <select id="findById" resultType="com.edushare.entity.Announcement">
+        <include refid="baseSelect"/>
+        WHERE a.id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.edushare.entity.Announcement"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO announcements (title, content, author_id, status, views, published_at, created_at, updated_at)
+        VALUES (#{title}, #{content}, #{authorId}, #{status}, 0,
+                CASE WHEN #{status} = 'PUBLISHED' THEN NOW() ELSE NULL END, NOW(), NOW())
+    </insert>
+
+    <update id="update" parameterType="com.edushare.entity.Announcement">
+        UPDATE announcements
+        SET title = #{title},
+            content = #{content},
+            status = #{status},
+            published_at = CASE WHEN #{status} = 'PUBLISHED' THEN COALESCE(published_at, NOW()) ELSE published_at END,
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="publish">
+        UPDATE announcements
+        SET status = 'PUBLISHED',
+            published_at = COALESCE(published_at, NOW()),
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="incrementView">
+        UPDATE announcements SET views = views + 1 WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM announcements WHERE id = #{id}
+    </delete>
+</mapper>

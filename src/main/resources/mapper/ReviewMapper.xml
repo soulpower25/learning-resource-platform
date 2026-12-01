@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.edushare.mapper.ReviewMapper">
+
+    <insert id="insert" parameterType="com.edushare.entity.Review"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO reviews (resource_id, admin_id, result, reason, created_at)
+        VALUES (#{resourceId}, #{adminId}, #{result}, #{reason}, NOW())
+    </insert>
+
+    <select id="listByResource" resultType="com.edushare.entity.Review">
+        SELECT rv.*,
+               u.nickname AS admin_name,
+               r.title    AS resource_title
+        FROM reviews rv
+        JOIN users u ON rv.admin_id = u.id
+        JOIN resources r ON rv.resource_id = r.id
+        WHERE rv.resource_id = #{resourceId}
+        ORDER BY rv.created_at DESC
+    </select>
+</mapper>

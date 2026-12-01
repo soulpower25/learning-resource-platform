@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.edushare.mapper.ReportMapper">
+
+    <sql id="baseSelect">
+        SELECT rep.*,
+               u.nickname  AS reporter_name,
+               h.nickname  AS handler_name,
+               COALESCE(r.title, cm.content, '已删除的内容') AS target_title
+        FROM reports rep
+        JOIN users u ON rep.reporter_id = u.id
+        LEFT JOIN users h ON rep.handler_id = h.id
+        LEFT JOIN resources r ON rep.target_type = 'RESOURCE' AND rep.target_id = r.id
+        LEFT JOIN comments cm ON rep.target_type = 'COMMENT' AND rep.target_id = cm.id
+    </sql>
+
+    <insert id="insert" parameterType="com.edushare.entity.Report"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO reports (target_type, target_id, reporter_id, reason, status, created_at)
+        VALUES (#{targetType}, #{targetId}, #{reporterId}, #{reason}, 'PENDING', NOW())
+    </insert>
+
+    <select id="findById" resultType="com.edushare.entity.Report">
+        <include refid="baseSelect"/>
+        WHERE rep.id = #{id}
+    </select>
+
+    <select id="listMine" resultType="com.edushare.entity.Report">
+        <include refid="baseSelect"/>
+        WHERE rep.reporter_id = #{reporterId}
+        ORDER BY rep.created_at DESC
+    </select>
+
+    <select id="listAdmin" resultType="com.edushare.entity.Report">
+        <include refid="baseSelect"/>
+        <where>
+            <if test="status != null and status != ''">
+                AND rep.status = #{status}
+            </if>
+        </where>
+        ORDER BY rep.status = 'PENDING' DESC, rep.created_at DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countAdmin" resultType="long">
+        SELECT COUNT(*) FROM reports rep
+        <where>
+            <if test="status != null and status != ''">
+                AND rep.status = #{status}
+            </if>
+        </where>
+    </select>
+
+    <select id="countPendingByTarget" resultType="int">
+        SELECT COUNT(*) FROM reports
+        WHERE reporter_id = #{reporterId}
+          AND target_type = #{targetType}
+          AND target_id = #{targetId}
+          AND status = 'PENDING'
+    </select>
+
+    <update id="handle">
+        UPDATE reports
+        SET status = #{status},
+            handle_result = #{handleResult},
+            handler_id = #{handlerId},
+            handled_at = NOW()
+        WHERE id = #{id}
+    </update>
+</mapper>

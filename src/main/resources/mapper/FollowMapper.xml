@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.edushare.mapper.FollowMapper">
+
+    <select id="count" resultType="int">
+        SELECT COUNT(*) FROM follows WHERE follower_id = #{followerId} AND followee_id = #{followeeId}
+    </select>
+
+    <insert id="insert">
+        INSERT IGNORE INTO follows (follower_id, followee_id, created_at)
+        VALUES (#{followerId}, #{followeeId}, NOW())
+    </insert>
+
+    <delete id="delete">
+        DELETE FROM follows WHERE follower_id = #{followerId} AND followee_id = #{followeeId}
+    </delete>
+
+    <select id="listFollowers" resultType="com.edushare.entity.User">
+        SELECT u.id, u.username, u.nickname, u.email, u.avatar, u.role, u.points, u.status, u.created_at
+        FROM follows f
+        JOIN users u ON f.follower_id = u.id
+        WHERE f.followee_id = #{userId}
+        ORDER BY f.created_at DESC
+    </select>
+
+    <select id="listFollowing" resultType="com.edushare.entity.User">
+        SELECT u.id, u.username, u.nickname, u.email, u.avatar, u.role, u.points, u.status, u.created_at
+        FROM follows f
+        JOIN users u ON f.followee_id = u.id
+        WHERE f.follower_id = #{userId}
+        ORDER BY f.created_at DESC
+    </select>
+
+    <select id="countFollowers" resultType="long">
+        SELECT COUNT(*) FROM follows WHERE followee_id = #{userId}
+    </select>
+
+    <select id="countFollowing" resultType="long">
+        SELECT COUNT(*) FROM follows WHERE follower_id = #{userId}
+    </select>
+</mapper>

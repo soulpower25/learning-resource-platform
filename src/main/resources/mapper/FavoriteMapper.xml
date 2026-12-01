@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.edushare.mapper.FavoriteMapper">
+
+    <select id="count" resultType="int">
+        SELECT COUNT(*) FROM favorites WHERE user_id = #{userId} AND resource_id = #{resourceId}
+    </select>
+
+    <insert id="insert">
+        INSERT IGNORE INTO favorites (user_id, resource_id, created_at)
+        VALUES (#{userId}, #{resourceId}, NOW())
+    </insert>
+
+    <delete id="delete">
+        DELETE FROM favorites WHERE user_id = #{userId} AND resource_id = #{resourceId}
+    </delete>
+
+    <select id="listByUser" resultType="com.edushare.entity.Resource">
+        SELECT r.*,
+               u.nickname AS uploader_name,
+               u.avatar   AS uploader_avatar,
+               c.name     AS category_name
+        FROM favorites f
+        JOIN resources r ON f.resource_id = r.id
+        JOIN users u ON r.uploader_id = u.id
+        JOIN categories c ON r.category_id = c.id
+        WHERE f.user_id = #{userId} AND r.status = 'APPROVED'
+        ORDER BY f.created_at DESC
+    </select>
+
+    <select id="countByResource" resultType="long">
+        SELECT COUNT(*) FROM favorites WHERE resource_id = #{resourceId}
+    </select>
+
+    <select id="countByUser" resultType="long">
+        SELECT COUNT(*) FROM favorites WHERE user_id = #{userId}
+    </select>
+</mapper>
