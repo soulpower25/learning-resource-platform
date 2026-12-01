@@ -20,7 +20,7 @@ const followerFollowing = ref([])
 const deleteOpen = ref(false)
 const deleteTarget = ref(null)
 const deleteName = ref('')
-const profileForm = reactive({ username: '', nickname: '', email: '' })
+const profileForm = reactive({ username: '', nickname: '', email: '', password: '' })
 const passwordForm = reactive({ oldPassword: '', newPassword: '' })
 
 const user = computed(() => store.user)
@@ -79,6 +79,7 @@ function fillSetting() {
   profileForm.username = store.user.username || ''
   profileForm.nickname = store.user.nickname || ''
   profileForm.email = store.user.email || ''
+  profileForm.password = ''
 }
 
 function askDelete(r) {
@@ -125,14 +126,24 @@ async function toggleFan(u, index) {
 }
 
 async function saveProfile() {
+  const username = profileForm.username.trim()
   const nickname = profileForm.nickname.trim()
   const email = profileForm.email.trim()
+  if (!username) { toast('用户名不能为空'); return }
   if (!nickname) { toast('昵称不能为空'); return }
+  const nameChanged = username !== (store.user.username || '')
+  if (nameChanged && !profileForm.password) { toast('修改用户名需输入当前密码'); return }
   try {
-    const updated = await api('PUT', '/api/users/me', { nickname, email, avatar: store.user.avatar })
+    const updated = await api('PUT', '/api/users/me', {
+      username,
+      nickname,
+      email,
+      password: profileForm.password || null,
+      avatar: store.user.avatar
+    })
     store.user = updated
     fillSetting()
-    toast('资料已保存')
+    toast(nameChanged ? '用户名与资料已更新' : '资料已保存')
     loadProfile()
   } catch (e) {
     toast(e.message)
@@ -293,9 +304,13 @@ onMounted(() => {
             <span class="avatar" :class="profileUser ? avatarClass(profileUser.id) : 'blue'" style="width:56px;height:56px;font-size:20px">{{ profileUser ? initialOf(profileUser.nickname || profileUser.username) : '?' }}</span>
             <button class="btn btn-ghost btn-sm" type="button" @click="toast('演示环境暂不支持上传头像')">更换头像</button>
           </div>
-          <div class="field"><label>用户名</label><input v-model="profileForm.username" class="input" disabled></div>
+          <div class="field"><label>用户名</label><input v-model="profileForm.username" class="input" placeholder="2-50 个字符，登录时使用"></div>
           <div class="field"><label>昵称</label><input v-model="profileForm.nickname" class="input" placeholder="展示给其他同学的名字"></div>
           <div class="field"><label>邮箱</label><input v-model="profileForm.email" class="input" placeholder="用于接收审核结果通知"></div>
+          <div class="field" v-if="profileForm.username.trim() !== (store.user.username || '')">
+            <label>当前密码 <i>*</i></label>
+            <input v-model="profileForm.password" class="input" type="password" placeholder="修改用户名需验证当前密码">
+          </div>
           <div class="row" style="justify-content:flex-end"><button class="btn btn-primary" type="submit">保存修改</button></div>
         </form>
 

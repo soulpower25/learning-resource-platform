@@ -20,6 +20,8 @@
     <update id="updateProfile" parameterType="com.edushare.entity.User">
         UPDATE users
         <set>
+            <if test="username != null and username != ''">username = #{username},</if>
+            <if test="passwordHash != null and passwordHash != ''">password_hash = #{passwordHash},</if>
             <if test="nickname != null and nickname != ''">nickname = #{nickname},</if>
             <if test="email != null">email = #{email},</if>
             <if test="avatar != null">avatar = #{avatar},</if>

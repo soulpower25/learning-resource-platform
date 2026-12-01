@@ -24,7 +24,7 @@ const following = ref(false)
 const favorited = ref(false)
 const favoriteCount = ref(0)
 const parentId = ref(null)
-const tab = ref('intro')
+const tab = ref(route.query.tab === 'comments' ? 'comments' : 'intro')
 const commentInput = ref('')
 const commentBox = ref(null)
 const reportOpen = ref(false)
@@ -236,7 +236,7 @@ async function download() {
 }
 
 watch(() => route.params.id, () => {
-  tab.value = 'intro'
+  tab.value = route.query.tab === 'comments' ? 'comments' : 'intro'
   parentId.value = null
   commentInput.value = ''
   loadResource()

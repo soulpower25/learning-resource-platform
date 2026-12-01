@@ -18,7 +18,7 @@ const NOTICE_META = {
   FOLLOW: { icon: 'users', tone: 'g', cat: 'social' },
   REPORT: { icon: 'flag', tone: 'a', cat: 'audit' },
   ANNOUNCEMENT: { icon: 'megaphone', tone: 'b', cat: 'system' },
-  SYSTEM: { icon: 'heart', tone: 'a', cat: 'system' }
+  SYSTEM: { icon: 'heart', tone: 'a', cat: 'social' }
 }
 
 const list = computed(() => {
@@ -61,7 +61,11 @@ async function openNotice(notice) {
   if (notice.type === 'ANNOUNCEMENT') {
     router.push('/announcements')
   } else if (notice.relatedId) {
-    router.push('/detail/' + notice.relatedId)
+    if (notice.type === 'COMMENT') {
+      router.push({ path: '/detail/' + notice.relatedId, query: { tab: 'comments' } })
+    } else {
+      router.push('/detail/' + notice.relatedId)
+    }
   }
 }
 

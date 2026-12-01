@@ -41,6 +41,27 @@ public class UserService {
         if (user == null) {
             throw BizException.notFound("用户不存在");
         }
+        if (request.username() != null && !request.username().isBlank()) {
+            String newUsername = request.username().trim();
+            if (!newUsername.equals(user.getUsername())) {
+                if (newUsername.length() < 2 || newUsername.length() > 50) {
+                    throw new BizException("用户名长度需为 2-50 位");
+                }
+                User exist = userMapper.findByUsername(newUsername);
+                if (exist != null && !exist.getId().equals(userId)) {
+                    throw new BizException("用户名已被占用");
+                }
+                if (request.password() == null || request.password().isBlank()) {
+                    throw new BizException("修改用户名需输入当前密码");
+                }
+                if (!PasswordUtil.matches(user.getUsername(), request.password(), user.getPasswordHash())) {
+                    throw new BizException("当前密码不正确");
+                }
+                user.setUsername(newUsername);
+                // 密码摘要以用户名为盐，改名后需用新用户名重新计算
+                user.setPasswordHash(PasswordUtil.hash(newUsername, request.password()));
+            }
+        }
         if (request.nickname() != null && !request.nickname().isBlank()) {
             user.setNickname(request.nickname().trim());
         }
