@@ -186,7 +186,6 @@ onMounted(() => {
         <div class="row" style="gap:8px;margin-top:10px">
           <template v-if="profileUser">
             <span class="badge" style="background:rgba(255,255,255,.18);color:#fff">{{ profileUser.role === 'ADMIN' ? '管理员' : '普通学习者' }}</span>
-            <span class="badge" style="background:rgba(255,255,255,.18);color:#fff">{{ num(profileUser.points) }}</span>
           </template>
         </div>
       </div>
