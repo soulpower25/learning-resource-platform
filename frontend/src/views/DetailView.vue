@@ -338,7 +338,7 @@ onMounted(loadResource)
                   <p>{{ c.content }}</p>
                   <div class="acts">
                     <span @click="startReply(c)">回复</span>
-                    <span @click="openCommentReport(c)">举报</span>
+                    <span v-if="!me || me.id !== c.userId" @click="openCommentReport(c)">举报</span>
                     <span v-if="canDelete(c)" style="color:#B91C1C" @click="deleteComment(c.id)">删除</span>
                   </div>
                 </div>
@@ -390,7 +390,7 @@ onMounted(loadResource)
             <button class="btn btn-ghost" style="flex:1" :style="favorited ? { color: '#EF4444' } : null" @click="toggleFav">{{ favorited ? '♥' : '♡' }} 收藏 {{ num(favoriteCount) }}</button>
             <button class="btn btn-ghost" style="flex:1" @click="toggleFav">{{ favorited ? '★ 已收藏' : '☆ 收藏' }}</button>
           </div>
-          <button class="btn btn-ghost btn-block" style="margin-top:10px;color:#B91C1C" @click="askReport">举报该资源</button>
+          <button v-if="!isOwn" class="btn btn-ghost btn-block" style="margin-top:10px;color:#B91C1C" @click="askReport">举报该资源</button>
         </section>
 
         <section class="card card-pad">

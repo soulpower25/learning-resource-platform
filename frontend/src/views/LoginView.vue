@@ -12,6 +12,7 @@ const logging = ref(false)
 
 const loginForm = reactive({ username: 'linshen', password: '12345678' })
 const registerForm = reactive({ username: '', nickname: '', email: '', password: '' })
+const agreed = ref(false)
 
 function switchTab(id) {
   tab.value = id
@@ -28,7 +29,11 @@ async function doLogin() {
   if (!account || !password) { toast('请输入用户名和密码'); return }
   logging.value = true
   try {
-    const data = await api('POST', '/api/auth/login', { username: account, password: password })
+    const data = await api('POST', '/api/auth/login', {
+      username: account,
+      password: password,
+      role: role.value === 'admin' ? 'ADMIN' : 'LEARNER'
+    })
     const user = data.user || data
     store.user = user
     store.loaded = true
@@ -51,6 +56,7 @@ async function doRegister() {
   const password = registerForm.password
   if (!username || !nickname || !password) { toast('请填写用户名、昵称和密码'); return }
   if (password.length < 8) { toast('密码长度需为 8-20 位'); return }
+  if (!agreed.value) { toast('请先阅读并勾选同意《用户协议》与《资源共享规范》'); return }
   try {
     await api('POST', '/api/auth/register', {
       username,
@@ -150,9 +156,9 @@ function guest() {
             <input v-model="registerForm.password" class="input" type="password" placeholder="8-20 位，建议字母 + 数字">
           </div>
           <label class="row muted" style="gap:8px;cursor:pointer">
-            <input type="checkbox" style="accent-color:#4F46E5"> 我已阅读并同意《用户协议》与《资源共享规范》
+            <input v-model="agreed" type="checkbox" style="accent-color:#4F46E5"> 我已阅读并同意《用户协议》与《资源共享规范》
           </label>
-          <button class="btn btn-primary btn-block" type="submit">创建账号</button>
+          <button class="btn btn-primary btn-block" type="submit" :disabled="!agreed">创建账号</button>
         </form>
       </div>
     </main>

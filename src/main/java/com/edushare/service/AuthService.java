@@ -42,6 +42,16 @@ public class AuthService {
         if ("DISABLED".equals(user.getStatus())) {
             throw new BizException(403, "账号已被禁用，请联系管理员");
         }
+        String expect = request.role() == null ? "" : request.role().trim().toUpperCase();
+        if (!expect.isEmpty()) {
+            boolean wantsAdmin = "ADMIN".equals(expect);
+            boolean isAdmin = "ADMIN".equals(user.getRole());
+            if (wantsAdmin != isAdmin) {
+                throw new BizException(wantsAdmin
+                        ? "该账号不是管理员账号，请使用普通学习者入口登录"
+                        : "管理员账号请从管理员入口登录");
+            }
+        }
         SessionUtil.login(session, user);
         return user;
     }

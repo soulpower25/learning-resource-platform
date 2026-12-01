@@ -81,6 +81,7 @@ h1,h2,h3,h4,p{margin:0}
   display:grid;place-items:center;cursor:pointer;color:var(--ink-2);position:relative;
 }
 .icon-btn:hover{border-color:#C7CBDA}
+.icon-btn svg{width:18px;height:18px;flex:none}
 .dot{position:absolute;top:8px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--danger);border:1.5px solid #fff}
 .avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#FDA4AF,#F472B6);display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px}
 .avatar.blue{background:linear-gradient(135deg,#93C5FD,#6366F1)}

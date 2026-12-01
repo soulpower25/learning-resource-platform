@@ -32,13 +32,33 @@ public class ReportService {
         if (!"RESOURCE".equals(targetType) && !"COMMENT".equals(targetType) && !"USER".equals(targetType)) {
             throw new BizException("举报对象类型只能是 RESOURCE / COMMENT / USER");
         }
-        boolean exists = switch (targetType) {
-            case "RESOURCE" -> resourceMapper.findById(request.targetId()) != null;
-            case "COMMENT" -> commentMapper.findById(request.targetId()) != null;
-            default -> userMapper.findById(request.targetId()) != null;
-        };
-        if (!exists) {
-            throw BizException.notFound("被举报的内容不存在");
+        switch (targetType) {
+            case "RESOURCE" -> {
+                com.edushare.entity.Resource resource = resourceMapper.findById(request.targetId());
+                if (resource == null) {
+                    throw BizException.notFound("被举报的内容不存在");
+                }
+                if (reporterId.equals(resource.getUploaderId())) {
+                    throw new BizException("不能举报自己上传的资源");
+                }
+            }
+            case "COMMENT" -> {
+                Comment comment = commentMapper.findById(request.targetId());
+                if (comment == null) {
+                    throw BizException.notFound("被举报的内容不存在");
+                }
+                if (reporterId.equals(comment.getUserId())) {
+                    throw new BizException("不能举报自己的评论");
+                }
+            }
+            default -> {
+                if (userMapper.findById(request.targetId()) == null) {
+                    throw BizException.notFound("被举报的内容不存在");
+                }
+                if (reporterId.equals(request.targetId())) {
+                    throw new BizException("不能举报自己");
+                }
+            }
         }
         if (reportMapper.countPendingByTarget(reporterId, targetType, request.targetId()) > 0) {
             throw new BizException("你已举报过该内容，请等待管理员处理");
