@@ -20,7 +20,8 @@
         SELECT r.*,
                u.nickname AS uploader_name,
                u.avatar   AS uploader_avatar,
-               c.name     AS category_name
+               c.name     AS category_name,
+               (SELECT COUNT(*) FROM comments cm WHERE cm.resource_id = r.id) AS comment_count
         FROM favorites f
         JOIN resources r ON f.resource_id = r.id
         JOIN users u ON r.uploader_id = u.id
