@@ -178,4 +178,20 @@
         GROUP BY c.id, c.name
         ORDER BY value DESC
     </select>
+
+    <select id="sumViewsApproved" resultType="long">
+        SELECT COALESCE(SUM(view_count), 0) FROM resources WHERE status = 'APPROVED'
+    </select>
+
+    <select id="sumDownloadsApproved" resultType="long">
+        SELECT COALESCE(SUM(download_count), 0) FROM resources WHERE status = 'APPROVED'
+    </select>
+
+    <select id="countUploadersApproved" resultType="long">
+        SELECT COUNT(DISTINCT uploader_id) FROM resources WHERE status = 'APPROVED'
+    </select>
+
+    <select id="countRecentApproved" resultType="long">
+        SELECT COUNT(*) FROM resources WHERE status = 'APPROVED' AND published_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)
+    </select>
 </mapper>

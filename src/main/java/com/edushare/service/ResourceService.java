@@ -255,6 +255,16 @@ public class ResourceService {
         return reviewMapper.listByResource(resourceId);
     }
 
+    public Map<String, Object> stats() {
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("totalResources", resourceMapper.countByStatus("APPROVED"));
+        data.put("totalViews", resourceMapper.sumViewsApproved());
+        data.put("totalDownloads", resourceMapper.sumDownloadsApproved());
+        data.put("uploaderCount", resourceMapper.countUploadersApproved());
+        data.put("weekResources", resourceMapper.countRecentApproved());
+        return data;
+    }
+
     public Map<String, Object> download(Long id, Long viewerId, boolean admin) {
         Resource resource = resourceMapper.findById(id);
         if (resource == null) {

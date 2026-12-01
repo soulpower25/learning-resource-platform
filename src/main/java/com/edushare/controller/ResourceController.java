@@ -43,6 +43,12 @@ public class ResourceController {
     }
 
     @PublicApi
+    @GetMapping("/stats")
+    public Result<Map<String, Object>> stats() {
+        return Result.ok(resourceService.stats());
+    }
+
+    @PublicApi
     @GetMapping("/{id}")
     public Result<Resource> detail(@PathVariable Long id, HttpServletRequest request) {
         HttpSession session = request.getSession(false);

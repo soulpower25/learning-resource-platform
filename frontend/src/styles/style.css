@@ -147,6 +147,7 @@ h1,h2,h3,h4,p{margin:0}
 .cover .glyph{font-size:38px;font-weight:800;color:rgba(255,255,255,.92);letter-spacing:-1px}
 .cover .badge{position:absolute;left:12px;top:12px;background:rgba(255,255,255,.92)}
 .cover .collect{position:absolute;right:10px;top:10px;width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.85);display:grid;place-items:center;color:#475569;border:none;cursor:pointer}
+.cover .collect svg{width:16px;height:16px;flex:none}
 .cover .collect.on{color:var(--amber)}
 .cover::after{content:"";position:absolute;inset:auto -20% -40% -20%;height:70%;background:rgba(255,255,255,.13);transform:rotate(-8deg)}
 .res-body{padding:14px 15px 15px;display:flex;flex-direction:column;gap:8px;flex:1}

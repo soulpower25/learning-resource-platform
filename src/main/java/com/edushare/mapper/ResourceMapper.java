@@ -60,4 +60,12 @@ public interface ResourceMapper {
     long countByStatus(String status);
 
     List<Map<String, Object>> categoryStats();
+
+    long sumViewsApproved();
+
+    long sumDownloadsApproved();
+
+    long countUploadersApproved();
+
+    long countRecentApproved();
 }

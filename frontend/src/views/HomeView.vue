@@ -12,6 +12,7 @@ const list = ref([])
 const totalCount = ref(0)
 const announcements = ref([])
 const loading = ref(true)
+const stats = ref({})
 
 const isUser = computed(() => !!store.user && store.user.role !== 'ADMIN')
 const title = computed(() => {
@@ -23,29 +24,21 @@ const sub = computed(() => store.user ? '今天想学点什么？' : '浏览公�
 const featured = computed(() => list.value[0] || null)
 const heroLink = computed(() => featured.value ? '/detail/' + featured.value.id : '/upload')
 
-const weekCount = computed(() => {
-  const weekAgo = Date.now() - 7 * 86400000
-  return list.value.filter(r => {
-    const d = parseDate(r.createdAt)
-    return d && d.getTime() >= weekAgo
-  }).length
-})
-const total = computed(() => totalCount.value || list.value.length)
-const downloadSum = computed(() => list.value.reduce((sum, r) => sum + Number(r.downloadCount || 0), 0))
-const uploaders = computed(() => new Set(list.value.map(r => r.uploaderId)).size)
 const recommended = computed(() => list.value.slice(0, 3))
 
 onMounted(async () => {
   try {
-    const [cats, page, anns] = await Promise.all([
+    const [cats, page, anns, s] = await Promise.all([
       api('GET', '/api/categories'),
       api('GET', '/api/resources?sort=latest&page=1&size=50'),
-      api('GET', '/api/announcements?page=1&size=3')
+      api('GET', '/api/announcements?page=1&size=3'),
+      api('GET', '/api/resources/stats')
     ])
     categories.value = cats || []
     list.value = page.list || []
     totalCount.value = page.total || list.value.length
     announcements.value = anns.list || []
+    stats.value = s || {}
   } catch (e) {
     toast(e.message)
   } finally {
@@ -87,23 +80,23 @@ onMounted(async () => {
     <section class="grid-cards" style="grid-template-columns:repeat(4,1fr);margin-bottom:24px">
       <div class="card card-pad">
         <div class="muted" style="font-size:12px">近 7 天新增资源</div>
-        <div style="font-size:24px;font-weight:700;margin-top:6px">{{ num(weekCount) }}</div>
+        <div style="font-size:24px;font-weight:700;margin-top:6px">{{ num(stats.weekResources) }}</div>
         <div style="font-size:12px;color:#10B981;margin-top:4px">↑ 持续更新中</div>
       </div>
       <div class="card card-pad">
         <div class="muted" style="font-size:12px">平台资源总数</div>
-        <div style="font-size:24px;font-weight:700;margin-top:6px">{{ num(total) }}</div>
+        <div style="font-size:24px;font-weight:700;margin-top:6px">{{ num(stats.totalResources) }}</div>
         <div style="font-size:12px;color:#64748B;margin-top:4px">覆盖 {{ categories.length }} 个分类</div>
       </div>
       <div class="card card-pad">
         <div class="muted" style="font-size:12px">累计下载</div>
-        <div style="font-size:24px;font-weight:700;margin-top:6px">{{ num(downloadSum) }}</div>
+        <div style="font-size:24px;font-weight:700;margin-top:6px">{{ num(stats.totalDownloads) }}</div>
         <div style="font-size:12px;color:#10B981;margin-top:4px">↑ 稳定增长</div>
       </div>
       <div class="card card-pad">
         <div class="muted" style="font-size:12px">活跃分享者</div>
-        <div style="font-size:24px;font-weight:700;margin-top:6px">{{ num(uploaders) }}</div>
-        <div style="font-size:12px;color:#64748B;margin-top:4px">共 {{ uploaders }} 位同学分享</div>
+        <div style="font-size:24px;font-weight:700;margin-top:6px">{{ num(stats.uploaderCount) }}</div>
+        <div style="font-size:12px;color:#64748B;margin-top:4px">共 {{ stats.uploaderCount }} 位同学分享</div>
       </div>
     </section>
 
