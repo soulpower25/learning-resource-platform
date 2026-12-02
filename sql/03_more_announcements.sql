@@ -1,8 +1,12 @@
 -- ============================================================
 -- 追加更多平台公告（已发布）
--- 使用方式：在 SQLPub Web SQL（client.sqlpub.com）中粘贴执行本文件
+-- 使用方式：SQLPub Web SQL 一次只能执行「一条」SQL。
+--   第 1 步：只选中下面第 1 条 INSERT 语句（到分号为止）执行即可，公告就会补齐。
+--   第 2 步（可选）：再单独选中第 2 条 INSERT 语句执行，给用户补公告类消息。
+-- 注意：不要把两条语句一起执行，否则会报 "now only support one sql"。
 -- ============================================================
 
+-- ========== 第 1 条语句：新增 8 条公告（单独执行） ==========
 INSERT INTO announcements (title, content, author_id, status, views, published_at, created_at, updated_at) VALUES
 ('期末考试资料专项整理活动',
     '临近期末，平台发起「复习资料共建」活动：上传整理好的课程笔记、真题解析或复习提纲，即可获得额外积分奖励。活动时间：12 月 1 日至 12 月 31 日，优质资源将被推荐到首页。',
@@ -36,7 +40,7 @@ INSERT INTO announcements (title, content, author_id, status, views, published_a
     '11 月共评选出 5 位优秀资源创作者，他们在课程笔记与项目源码分享方面贡献突出。平台已发放积分奖励，感谢大家的分享与共建。',
     1, 'PUBLISHED', 412, NOW() - INTERVAL 21 DAY, NOW() - INTERVAL 21 DAY, NOW() - INTERVAL 21 DAY);
 
--- 同步给「林深见鹿」(id=2) 推送公告类消息，让消息通知的「系统」分类更丰富
+-- ========== 第 2 条语句：给用户推送公告类消息（可选，单独执行） ==========
 INSERT INTO notices (user_id, type, title, content, related_id, is_read, created_at) VALUES
 (2, 'ANNOUNCEMENT', '平台公告：期末考试资料专项整理活动', '上传复习资料即可获得积分奖励，活动截止 12 月 31 日。', (SELECT id FROM announcements WHERE title = '期末考试资料专项整理活动' LIMIT 1), 1, NOW() - INTERVAL 3 DAY),
 (2, 'ANNOUNCEMENT', '平台公告：资源上传规范（2026 年 12 月修订）', '请按标题、描述、分类与类型规范上传资源，避免广告与侵权内容。', (SELECT id FROM announcements WHERE title = '资源上传规范（2026 年 12 月修订）' LIMIT 1), 1, NOW() - INTERVAL 5 DAY),
