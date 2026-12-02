@@ -87,6 +87,18 @@ function openMine(r) {
   else if (r.status === 'DRAFT' || r.status === 'REJECTED') router.push('/upload?id=' + r.id)
 }
 
+async function withdrawMine(r) {
+  if (!confirm('确定撤回这条资源的审核申请吗？撤回后将回到草稿状态。')) return
+  try {
+    await api('POST', '/api/resources/' + r.id + '/withdraw')
+    toast('已撤回，资源已转为草稿')
+    loadMine()
+    loadProfile()
+  } catch (e) {
+    toast(e.message)
+  }
+}
+
 function askDelete(r) {
   deleteTarget.value = r.id
   deleteName.value = r.title
@@ -239,7 +251,8 @@ onMounted(() => {
               <td class="muted">{{ fmtDateTime(r.updatedAt || r.createdAt) }}</td>
               <td>
                 <button v-if="r.status === 'APPROVED'" class="btn btn-ghost btn-sm" @click.stop="router.push('/detail/' + r.id)">查看</button>
-                <button v-if="r.status === 'DRAFT' || r.status === 'REJECTED'" class="btn btn-soft btn-sm" @click.stop="router.push('/upload?id=' + r.id)">编辑</button>
+                <button v-if="r.status === 'DRAFT' || r.status === 'REJECTED'" class="btn btn-soft btn-sm" @click.stop="openMine(r)">编辑</button>
+                <button v-if="r.status === 'PENDING'" class="btn btn-ghost btn-sm" @click.stop="withdrawMine(r)">撤回</button>
                 <button
                   v-if="r.status !== 'PENDING'"
                   class="btn btn-sm"

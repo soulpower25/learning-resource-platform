@@ -89,6 +89,12 @@ public class ResourceController {
         return Result.ok("已提交审核", resourceService.submit(id, userId));
     }
 
+    @PostMapping("/{id}/withdraw")
+    public Result<Resource> withdraw(@PathVariable Long id, HttpSession session) {
+        Long userId = SessionUtil.requireUserId(session);
+        return Result.ok("已撤回，资源已转为草稿", resourceService.withdraw(id, userId));
+    }
+
     @DeleteMapping("/{id}")
     public Result<Void> delete(@PathVariable Long id, HttpSession session) {
         Long userId = SessionUtil.requireUserId(session);

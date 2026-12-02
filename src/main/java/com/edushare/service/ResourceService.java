@@ -169,6 +169,15 @@ public class ResourceService {
         return resourceMapper.findById(id);
     }
 
+    public Resource withdraw(Long id, Long userId) {
+        Resource resource = findOwned(id, userId);
+        if (!"PENDING".equals(resource.getStatus())) {
+            throw new BizException("只有待审核的资源可以撤回");
+        }
+        resourceMapper.updateStatus(id, "DRAFT", null);
+        return resourceMapper.findById(id);
+    }
+
     public void delete(Long id, Long operatorId, boolean admin) {
         Resource resource = resourceMapper.findById(id);
         if (resource == null) {

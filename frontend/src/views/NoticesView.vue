@@ -111,11 +111,6 @@ onMounted(loadNotices)
 
       <aside style="display:flex;flex-direction:column;gap:16px">
         <section class="card card-pad">
-          <div class="section-head" style="margin-bottom:10px"><h2>平台公告</h2></div>
-          <p class="muted" style="font-size:12.5px;line-height:1.7;margin:0 0 12px">活动、规则与系统维护通知已移至独立页面。</p>
-          <router-link class="btn btn-ghost btn-block btn-sm" to="/announcements">前往平台公告 →</router-link>
-        </section>
-        <section class="card card-pad">
           <h3 style="font-size:14px;margin-bottom:10px">消息偏好</h3>
           <div class="row" style="justify-content:space-between;padding:8px 0">
             <span style="font-size:12.5px">审核结果通知</span>
