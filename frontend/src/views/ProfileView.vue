@@ -82,6 +82,11 @@ function fillSetting() {
   profileForm.password = ''
 }
 
+function openMine(r) {
+  if (r.status === 'APPROVED') router.push('/detail/' + r.id)
+  else if (r.status === 'DRAFT' || r.status === 'REJECTED') router.push('/upload?id=' + r.id)
+}
+
 function askDelete(r) {
   deleteTarget.value = r.id
   deleteName.value = r.title
@@ -223,7 +228,7 @@ onMounted(() => {
         <table class="table">
           <thead><tr><th>资源</th><th>分类</th><th>状态</th><th>浏览 / 下载</th><th>更新时间</th><th>操作</th></tr></thead>
           <tbody>
-            <tr v-for="r in mine" :key="r.id" style="cursor:pointer" @click="router.push('/detail/' + r.id)">
+            <tr v-for="r in mine" :key="r.id" style="cursor:pointer" @click="openMine(r)">
               <td>
                 <div class="cell-title">{{ r.title }}</div>
                 <div v-if="r.status === 'REJECTED' && r.rejectReason" class="muted" style="color:#B91C1C;margin-top:4px">驳回原因：{{ r.rejectReason }}</div>
@@ -233,7 +238,7 @@ onMounted(() => {
               <td class="muted">{{ num(r.viewCount) }} / {{ num(r.downloadCount) }}</td>
               <td class="muted">{{ fmtDateTime(r.updatedAt || r.createdAt) }}</td>
               <td>
-                <button class="btn btn-ghost btn-sm" @click.stop="router.push('/detail/' + r.id)">查看</button>
+                <button v-if="r.status === 'APPROVED'" class="btn btn-ghost btn-sm" @click.stop="router.push('/detail/' + r.id)">查看</button>
                 <button v-if="r.status === 'DRAFT' || r.status === 'REJECTED'" class="btn btn-soft btn-sm" @click.stop="router.push('/upload?id=' + r.id)">编辑</button>
                 <button
                   v-if="r.status !== 'PENDING'"

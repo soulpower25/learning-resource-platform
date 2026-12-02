@@ -9,6 +9,7 @@ import com.edushare.entity.Tag;
 import com.edushare.mapper.CategoryMapper;
 import com.edushare.mapper.CommentMapper;
 import com.edushare.mapper.FavoriteMapper;
+import com.edushare.mapper.FollowMapper;
 import com.edushare.mapper.ResourceMapper;
 import com.edushare.mapper.ResourceTagMapper;
 import com.edushare.mapper.ReviewMapper;
@@ -37,6 +38,7 @@ public class ResourceService {
     private final CommentMapper commentMapper;
     private final ReviewMapper reviewMapper;
     private final UserMapper userMapper;
+    private final FollowMapper followMapper;
     private final NoticeService noticeService;
 
     public PageResult<Resource> list(String keyword, Long categoryId, String type, String sort, int page, int size) {
@@ -219,6 +221,13 @@ public class ResourceService {
             noticeService.push(resource.getUploaderId(), "REVIEW",
                     "你的资源《" + resource.getTitle() + "》已通过审核",
                     "资源已发布到平台，快去看看吧。", id);
+            // 通知关注该用户的人：有新资源发布
+            String uploaderName = userMapper.findById(resource.getUploaderId()).getNickname();
+            for (com.edushare.entity.User follower : followMapper.listFollowers(resource.getUploaderId())) {
+                noticeService.push(follower.getId(), "FOLLOW",
+                        "你关注的 " + uploaderName + " 发布了新资源",
+                        "《" + resource.getTitle() + "》已通过审核，点击查看。", id);
+            }
         } else if ("REJECTED".equals(decision)) {
             if (isBlank(finalReason)) {
                 finalReason = "内容不符合平台规范，请修改后重新提交。";
