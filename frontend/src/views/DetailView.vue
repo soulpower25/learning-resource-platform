@@ -157,6 +157,33 @@ async function postComment() {
   }
 }
 
+const editingId = ref(null)
+const editText = ref('')
+
+function startEdit(c) {
+  if (requireLogin()) return
+  editingId.value = c.id
+  editText.value = c.content
+}
+
+function cancelEdit() {
+  editingId.value = null
+  editText.value = ''
+}
+
+async function saveEdit(id) {
+  const content = editText.value.trim()
+  if (!content) { toast('评论内容不能为空'); return }
+  try {
+    await api('PUT', '/api/comments/' + id, { content })
+    cancelEdit()
+    toast('评论已更新')
+    loadComments()
+  } catch (e) {
+    toast(e.message)
+  }
+}
+
 async function deleteComment(id) {
   if (!confirm('确定删除这条评论吗？')) return
   try {
@@ -335,9 +362,17 @@ onMounted(loadResource)
                     <span v-if="c.replyToNickname" class="muted">回复 @{{ c.replyToNickname }}</span>
                     <span class="muted">{{ fmtTime(c.createdAt) }}</span>
                   </div>
-                  <p>{{ c.content }}</p>
+                  <div v-if="editingId === c.id" style="margin:6px 0">
+                    <textarea v-model="editText" class="input" rows="3" maxlength="1000" placeholder="修改你的评论"></textarea>
+                    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:6px">
+                      <button class="btn btn-ghost btn-sm" @click="cancelEdit">取消</button>
+                      <button class="btn btn-primary btn-sm" @click="saveEdit(c.id)">保存</button>
+                    </div>
+                  </div>
+                  <p v-else>{{ c.content }}</p>
                   <div class="acts">
                     <span @click="startReply(c)">回复</span>
+                    <span v-if="me && me.id === c.userId" @click="startEdit(c)">编辑</span>
                     <span v-if="!me || me.id !== c.userId" @click="openCommentReport(c)">举报</span>
                     <span v-if="canDelete(c)" style="color:#B91C1C" @click="deleteComment(c.id)">删除</span>
                   </div>

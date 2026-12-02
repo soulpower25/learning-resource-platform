@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -39,6 +40,15 @@ public class CommentController {
                                   HttpSession session) {
         User user = authService.currentUser(session);
         return Result.ok("评论成功", commentService.create(resourceId, request, user));
+    }
+
+    @PutMapping("/api/comments/{id}")
+    public Result<Void> update(@PathVariable Long id,
+                               @Valid @RequestBody CommentRequest request,
+                               HttpSession session) {
+        Long userId = SessionUtil.requireUserId(session);
+        commentService.update(id, request.content(), userId);
+        return Result.ok("评论已更新", null);
     }
 
     @DeleteMapping("/api/comments/{id}")

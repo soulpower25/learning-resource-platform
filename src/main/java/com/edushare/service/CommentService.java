@@ -68,6 +68,24 @@ public class CommentService {
         return saved;
     }
 
+    public void update(Long commentId, String content, Long userId) {
+        Comment comment = commentMapper.findById(commentId);
+        if (comment == null || !"VISIBLE".equals(comment.getStatus())) {
+            throw BizException.notFound("评论不存在");
+        }
+        if (!comment.getUserId().equals(userId)) {
+            throw BizException.forbidden("只能修改自己的评论");
+        }
+        String text = content == null ? "" : content.trim();
+        if (text.isEmpty()) {
+            throw new BizException("评论内容不能为空");
+        }
+        if (text.length() > 1000) {
+            throw new BizException("评论最多 1000 个字符");
+        }
+        commentMapper.updateContent(commentId, text);
+    }
+
     public void delete(Long commentId, Long operatorId, boolean admin) {
         Comment comment = commentMapper.findById(commentId);
         if (comment == null) {

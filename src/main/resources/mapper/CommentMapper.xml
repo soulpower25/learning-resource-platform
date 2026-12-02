@@ -26,6 +26,10 @@
         VALUES (#{resourceId}, #{userId}, #{parentId}, #{content}, 'VISIBLE', NOW())
     </insert>
 
+    <update id="updateContent">
+        UPDATE comments SET content = #{content} WHERE id = #{id}
+    </update>
+
     <update id="softDelete">
         UPDATE comments SET status = 'DELETED' WHERE id = #{id}
     </update>
