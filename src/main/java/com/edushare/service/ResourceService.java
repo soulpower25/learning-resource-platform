@@ -99,8 +99,9 @@ public class ResourceService {
     @Transactional
     public Resource update(Long id, ResourceRequest request, Long userId) {
         Resource resource = findOwned(id, userId);
-        if (!"DRAFT".equals(resource.getStatus()) && !"REJECTED".equals(resource.getStatus())) {
-            throw new BizException("仅草稿或已驳回的资源可以编辑");
+        if (!"DRAFT".equals(resource.getStatus()) && !"REJECTED".equals(resource.getStatus())
+                && !"APPROVED".equals(resource.getStatus())) {
+            throw new BizException("仅草稿、已驳回或已发布的资源可以编辑");
         }
         boolean submit = Boolean.TRUE.equals(request.submit());
         if (submit) {
@@ -132,8 +133,9 @@ public class ResourceService {
     @Transactional
     public Resource saveDraft(Long id, ResourceRequest request, Long userId) {
         Resource resource = findOwned(id, userId);
-        if (!"DRAFT".equals(resource.getStatus()) && !"REJECTED".equals(resource.getStatus())) {
-            throw new BizException("仅草稿或已驳回的资源可以保存草稿");
+        if (!"DRAFT".equals(resource.getStatus()) && !"REJECTED".equals(resource.getStatus())
+                && !"APPROVED".equals(resource.getStatus())) {
+            throw new BizException("仅草稿、已驳回或已发布的资源可以保存草稿");
         }
         Resource patch = new Resource();
         patch.setId(id);

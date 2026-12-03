@@ -103,8 +103,8 @@ async function loadEditing() {
       setTimeout(() => router.push('/profile'), 700)
       return
     }
-    if (r.status !== 'DRAFT' && r.status !== 'REJECTED') {
-      toast('仅草稿或已驳回的资源可以编辑')
+    if (r.status !== 'DRAFT' && r.status !== 'REJECTED' && r.status !== 'APPROVED') {
+      toast('当前状态的资源不可编辑')
       setTimeout(() => router.push('/profile'), 900)
       return
     }
@@ -141,7 +141,7 @@ async function loadRecent() {
 }
 
 function openRecent(r) {
-  const editable = r.status === 'DRAFT' || r.status === 'REJECTED'
+  const editable = r.status === 'DRAFT' || r.status === 'REJECTED' || r.status === 'APPROVED'
   router.push(editable ? '/upload?id=' + r.id : '/detail/' + r.id)
 }
 
@@ -203,6 +203,10 @@ onMounted(async () => {
           <span class="spacer"></span>
           <span class="pill" :class="statusInfo.cls">{{ statusInfo.label }}</span>
         </div>
+
+        <p v-if="editingId && currentStatus === 'APPROVED'" class="muted" style="font-size:12.5px;margin:-4px 0 14px;line-height:1.7">
+          该资源当前已发布。修改后需重新提交审核，审核期间资源将暂不公开展示。
+        </p>
 
         <input ref="fileInput" type="file" hidden @change="onFileChange">
         <div class="dropzone" @click="pickFile" @dragover.prevent @drop.prevent="onDrop">

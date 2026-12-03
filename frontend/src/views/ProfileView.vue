@@ -251,6 +251,7 @@ onMounted(() => {
               <td class="muted">{{ fmtDateTime(r.updatedAt || r.createdAt) }}</td>
               <td>
                 <button v-if="r.status === 'APPROVED'" class="btn btn-ghost btn-sm" @click.stop="router.push('/detail/' + r.id)">查看</button>
+                <button v-if="r.status === 'APPROVED'" class="btn btn-soft btn-sm" @click.stop="openMine(r)">编辑</button>
                 <button v-if="r.status === 'DRAFT' || r.status === 'REJECTED'" class="btn btn-soft btn-sm" @click.stop="openMine(r)">编辑</button>
                 <button v-if="r.status === 'PENDING'" class="btn btn-ghost btn-sm" @click.stop="withdrawMine(r)">撤回</button>
                 <button
