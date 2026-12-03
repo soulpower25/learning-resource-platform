@@ -87,6 +87,10 @@ function openMine(r) {
   else if (r.status === 'DRAFT' || r.status === 'REJECTED') router.push('/upload?id=' + r.id)
 }
 
+function editMine(r) {
+  router.push('/upload?id=' + r.id)
+}
+
 async function withdrawMine(r) {
   if (!confirm('确定撤回这条资源的审核申请吗？撤回后将回到草稿状态。')) return
   try {
@@ -251,8 +255,8 @@ onMounted(() => {
               <td class="muted">{{ fmtDateTime(r.updatedAt || r.createdAt) }}</td>
               <td>
                 <button v-if="r.status === 'APPROVED'" class="btn btn-ghost btn-sm" @click.stop="router.push('/detail/' + r.id)">查看</button>
-                <button v-if="r.status === 'APPROVED'" class="btn btn-soft btn-sm" @click.stop="openMine(r)">编辑</button>
-                <button v-if="r.status === 'DRAFT' || r.status === 'REJECTED'" class="btn btn-soft btn-sm" @click.stop="openMine(r)">编辑</button>
+                <button v-if="r.status === 'APPROVED'" class="btn btn-soft btn-sm" @click.stop="editMine(r)">编辑</button>
+                <button v-if="r.status === 'DRAFT' || r.status === 'REJECTED'" class="btn btn-soft btn-sm" @click.stop="editMine(r)">编辑</button>
                 <button v-if="r.status === 'PENDING'" class="btn btn-ghost btn-sm" @click.stop="withdrawMine(r)">撤回</button>
                 <button
                   v-if="r.status !== 'PENDING'"
